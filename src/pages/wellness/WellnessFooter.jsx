@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import BrandLogo from './BrandLogo'
 import { BRANCHES, BRAND, displayAddress, mapHref, MARINE_OPEN, OPEN_BRANCHES, reserveAction, SHOW_MARINE_INFO, telHref } from './data'
+import { PAGES } from './pages'
 import { goToMenu } from './scroll'
 
 // 약관·방침 문서. 눌리지 않는 글자는 링크처럼 오해되므로 href가 있는 항목만 보여 준다.
-// 문서가 준비되면 href에 주소를 넣는다(CCTV 방침은 CCTV를 운영할 때만). 개인정보처리방침은 WellnessPrivacy(#/wellness/privacy).
+// 문서가 준비되면 href에 주소를 넣는다(CCTV 방침은 CCTV를 운영할 때만). 개인정보처리방침은 WellnessPrivacy(/privacy).
 const POLICIES = [
   { label: '이용약관', href: null },
-  { label: '개인정보처리방침', href: '#/wellness/privacy', strong: true },
+  { label: '개인정보처리방침', href: PAGES.privacy, strong: true },
 ]
 const SHOWN_POLICIES = POLICIES.filter((p) => p.href)
 // 마린시티점 주소·전화(별도 페이지가 없어도 지점 안내로 보여 준다)
@@ -101,13 +102,18 @@ export default function WellnessFooter({ items }) {
               <ul className={COL}>
                 {items.map((item) => (
                   <li key={item.id}>
-                    <button
-                      type="button"
+                    <a
+                      href={item.page}
                       className={`${COL_ITEM} relative before:absolute before:inset-y-0 before:-inset-x-[0.6rem] before:content-['']`}
-                      onClick={() => goToMenu(item)}
+                      onClick={(e) => {
+                        // 새 탭으로 열기(Ctrl·⌘·가운데 버튼)는 브라우저에 맡기고, 보통 누름은 새로 불러오지 않고 옮겨 간다
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+                        e.preventDefault()
+                        goToMenu(item)
+                      }}
                     >
                       {item.label}
-                    </button>
+                    </a>
                   </li>
                 ))}
                 {OPEN_BRANCHES.length > 1 &&
@@ -133,9 +139,9 @@ export default function WellnessFooter({ items }) {
             <ul className="flex flex-wrap gap-x-[1.3rem] gap-y-0 text-[0.78rem] text-muted" aria-label="약관 및 방침">
               {SHOWN_POLICIES.map((p) => (
                 <li key={p.label}>
-                  <a href={p.href} className={p.strong ? 'font-bold text-ink' : undefined}>
+                  <Link to={p.href} className={p.strong ? 'font-bold text-ink' : undefined}>
                     {p.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

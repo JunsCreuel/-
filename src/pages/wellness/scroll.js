@@ -1,4 +1,4 @@
-import { SECTION_PAGE } from './pages'
+import { cleanPath, SECTION_PAGE } from './pages'
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -29,7 +29,7 @@ export function setNavigator(fn) {
   }
 }
 
-const currentPath = () => window.location.hash.replace(/^#/, '').split(/[?#]/)[0] || '/'
+const currentPath = () => cleanPath(window.location.pathname)
 
 // path로 옮겨 가고, 도착하면 onArrive를 부른다(없으면 맨 위에서 시작). 이미 그 페이지면 바로 부른다.
 export function goToPage(path, onArrive) {
@@ -75,7 +75,7 @@ export function goToMenu(item) {
   else scrollToId(item.id)
 }
 
-// HashRouter에서는 #id 링크가 라우트를 깨뜨리므로 스크롤은 직접 처리한다.
+// 섹션으로 내려간다(주소에 #id를 남기지 않고 스크롤만 한다). 지금 페이지에 없는 섹션이면 실린 페이지로 옮겨 간다.
 export function scrollToId(id) {
   const el = document.getElementById(id)
   if (!el) {

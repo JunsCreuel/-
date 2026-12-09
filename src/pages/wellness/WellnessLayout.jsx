@@ -5,7 +5,7 @@ import { BRANCHES, LISTED_BRANCHES } from './data'
 import MobileBar from './MobileBar'
 import WellnessFooter from './WellnessFooter'
 import WellnessNav from './WellnessNav'
-import { PAGES } from './pages'
+import { cleanPath, PAGE_META, PAGES, SITE_ORIGIN } from './pages'
 import { arrivePage, setNavigator } from './scroll'
 import './tailwind.css'
 
@@ -113,7 +113,7 @@ const NAV_ITEMS = {
 const DESCRIPTION = '부산 남구 용호동 예뻐졌다 WELLNESS STUDIO. 온열돔 전신 웜업부터 두피·얼굴·바디 관리까지 100% 예약제 1:1로 진행합니다.'
 
 export default function WellnessLayout() {
-  const { pathname } = useLocation()
+  const pathname = cleanPath(useLocation().pathname)
   const branch = pathname.startsWith(BRANCHES.marine.path) ? BRANCHES.marine : BRANCHES.zai
 
   // 제목용 마루 부리(네이버 한글한글 아름답게, OFL), 본문 프리텐다드(OFL, 쓰는 글자만 받는 dynamic subset),
@@ -141,7 +141,7 @@ export default function WellnessLayout() {
   }, [])
 
   // 기존 앱과 구분되는 배경색·제목·탭 아이콘·설명을 이 페이지에 있는 동안만 적용한다.
-  // (카카오톡 등 공유 미리보기는 public/wellness/index.html이 맡는다)
+  // (검색·공유 미리보기에 쓰이는 페이지별 HTML은 빌드 때 scripts/pages.mjs가 만든다)
   useEffect(() => {
     const prevTitle = document.title
     const icon = document.querySelector('link[rel="icon"]')
@@ -149,7 +149,6 @@ export default function WellnessLayout() {
     const prevIcon = icon?.getAttribute('href')
     const prevDesc = desc?.getAttribute('content')
     icon?.setAttribute('href', `${import.meta.env.BASE_URL}wellness/favicon.svg`)
-    desc?.setAttribute('content', DESCRIPTION)
     document.body.classList.add('is-wellness')
     return () => {
       document.title = prevTitle
@@ -159,9 +158,13 @@ export default function WellnessLayout() {
     }
   }, [])
 
+  // 페이지를 옮기면 제목·설명·대표 주소(canonical)를 그 페이지 것으로 바꾼다.
   useEffect(() => {
-    document.title = `예뻐졌다 WELLNESS STUDIO ${branch.label} | 온열돔·두피·바디 관리`
-  }, [branch.label])
+    const meta = PAGE_META[pathname]
+    document.title = meta?.title ?? `예뻐졌다 WELLNESS STUDIO ${branch.label} | 온열돔·두피·바디 관리`
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta?.description ?? DESCRIPTION)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE_ORIGIN + (meta ? pathname : PAGES.home))
+  }, [pathname, branch.label])
 
   // 메뉴·버튼이 다른 페이지의 섹션을 부르면 scroll.js가 이 navigate로 옮겨 간다.
   const navigate = useNavigate()
