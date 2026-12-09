@@ -68,14 +68,18 @@ export default function WellnessFooter({ items }) {
                 </p>
               )}
               <p>
-                영업시간 : {SHOW_MARINE && `${zai.label} `}
-                {zai.hours}
+                <span>
+                  영업시간 : {SHOW_MARINE && `${zai.label} `}
+                  {zai.hours}
+                </span>
                 {SHOW_MARINE && marine.hours && (
                   <>
                     <span className={SEP} aria-hidden="true">
-                  |
-                </span>
-                    {marine.label} {marine.hours}
+                      |
+                    </span>
+                    <span>
+                      {marine.label} {marine.hours}
+                    </span>
                   </>
                 )}
               </p>
