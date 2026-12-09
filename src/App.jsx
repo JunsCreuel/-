@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AppProvider } from './store/useApp'
@@ -24,15 +24,20 @@ import {
   StartupPage,
 } from './pages/wellness/WellnessPages'
 import { MARINE_OPEN } from './pages/wellness/data'
+import { fromLegacyPath } from './pages/wellness/pages'
+
+// 예전 주소(/wellness, /wellness/brand)로 들어오면 지금 주소(/, /brand)로 돌려보낸다.
+function LegacyWellness() {
+  const { pathname } = useLocation()
+  return <Navigate to={fromLegacyPath(pathname)} replace />
+}
 
 export default function App() {
   return (
     <AppProvider>
-      <HashRouter>
+      <BrowserRouter>
         <Routes>
-          {/* 사이트 첫 주소(…/-/)는 웰니스 스튜디오 랜딩으로 보낸다. 공유 미리보기(index.html)와 첫 화면을 맞추기 위해서다.
-              기존 '새벽의 댓글창' 첫 화면은 #/dawn 에 남겨 둔다. */}
-          <Route index element={<Navigate to="/wellness" replace />} />
+          {/* 기존 '새벽의 댓글창'은 /dawn 아래에 남겨 둔다. */}
           <Route element={<Layout />}>
             <Route path="dawn" element={<Landing />} />
             <Route path="login" element={<Login />} />
@@ -65,23 +70,24 @@ export default function App() {
             />
             <Route path="about" element={<About />} />
           </Route>
-          {/* 예뻐졌다 웰니스스튜디오 랜딩 — 기존 앱의 Layout(nav/footer) 밖에서 자체 레이아웃 사용 */}
-          <Route path="wellness" element={<WellnessLayout />}>
+          <Route path="wellness/*" element={<LegacyWellness />} />
+          {/* 예뻐졌다 웰니스 스튜디오 — 사이트 첫 주소(/)가 메인이고, 하위 페이지는 /brand, /program … 이다(주소는 pages.js PAGES). */}
+          <Route element={<WellnessLayout />}>
             <Route index element={<WellnessHome />} />
-            <Route path="marine" element={MARINE_OPEN ? <WellnessMarine /> : <Navigate to="/wellness" replace />} />
+            <Route path="marine" element={MARINE_OPEN ? <WellnessMarine /> : <Navigate to="/" replace />} />
             <Route path="privacy" element={<WellnessPrivacy />} />
             <Route path="brand" element={<BrandPage />} />
             <Route path="program" element={<ProgramPage />} />
             <Route path="equipment" element={<EquipmentPage />} />
-            <Route path="dome" element={<Navigate to="/wellness/equipment" replace />} />
+            <Route path="dome" element={<Navigate to="/equipment" replace />} />
             <Route path="review" element={<ReviewPage />} />
             <Route path="location" element={<LocationPage />} />
             <Route path="startup" element={<StartupPage />} />
-            {/* 잘못된 하위 주소(#/wellness/xxx)는 빈 화면 대신 랜딩으로 돌려보낸다 */}
-            <Route path="*" element={<Navigate to="/wellness" replace />} />
+            {/* 없는 주소는 빈 화면 대신 메인으로 돌려보낸다 */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </HashRouter>
+      </BrowserRouter>
     </AppProvider>
   )
 }

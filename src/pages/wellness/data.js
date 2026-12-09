@@ -270,7 +270,7 @@ export const BRAND = {
 export const BRANCHES = {
   zai: {
     id: 'zai',
-    path: '/wellness',
+    path: '/',
     name: '자이점',
     label: '용호 자이점',
     address: '부산 남구 신선로 566 GS하이츠자이 401동 141-2호',
@@ -283,7 +283,7 @@ export const BRANCHES = {
   },
   marine: {
     id: 'marine',
-    path: '/wellness/marine',
+    path: '/marine',
     name: '마린시티점',
     label: '마린시티점',
     address: '부산 해운대구 마린시티3로 23 오렌지상가 3층 329호',
